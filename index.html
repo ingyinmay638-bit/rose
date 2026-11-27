@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>I Love You ❤️</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #000;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        canvas {
+            display: block;
+        }
+        #message-box {
+            position: absolute;
+            text-align: center;
+            color: #fff;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 2s ease-in-out;
+            padding: 20px;
+            max-width: 80%;
+        }
+        #message-box h1 {
+            font-size: 26px;
+            color: #ff4d6d;
+            text-shadow: 0 0 15px #ff4d6d;
+            margin-bottom: 10px;
+        }
+        #message-box p {
+            font-size: 16px;
+            line-height: 1.6;
+            color: #ffe5ec;
+            text-shadow: 0 0 8px rgba(255, 255, 255, 0.5);
+        }
+    </style>
+</head>
+<body>
+
+<canvas id="heartCanvas"></canvas>
+
+<!-- ချစ်သူကို ပြောချင်တဲ့ စာသားများကို ဒီနေရာမှာ ပြင်ရေးပါ -->
+<div id="message-box">
+    <h1>Happy Anniversary ❤️</h1>
+    <p>အမြဲတမ်း ချစ်နေမယ်နော်...<br>မင်းက ကိုယ့်ဘဝရဲ့ အလှပဆုံး လက်ဆောင်လေးပါ။</p>
+</div>
+
+<script>
+    const canvas = document.getElementById('heartCanvas');
+    const ctx = canvas.getContext('2d');
+    const messageBox = document.getElementById('message-box');
+
+    let width = canvas.width = window.innerWidth;
+    let height = canvas.height = window.innerHeight;
+
+    window.addEventListener('resize', () => {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+    });
+
+    const words = [];
+    const totalWords = 90; // အသည်းပုံ ဖွဲ့စည်းမည့် I Love You အရေအတွက်
+    let spawnedCount = 0;
+    let time = 0;
+
+    // အသည်းပုံ ပုံသေနည်း (Heart Formula)
+    function getHeartPoint(t, scale) {
+        const x = 16 * Math.pow(Math.sin(t), 3);
+        const y = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+        return {
+            x: x * scale,
+            y: y * scale
+        };
+    }
+
+    function animate() {
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.25)';
+        ctx.fillRect(0, 0, width, height);
+
+        const scale = Math.min(width, height) / 38;
+        const centerX = width / 2;
+        const centerY = height / 2 - 20;
+
+        // တစ်လုံးချင်းစီ အလယ်မှ ထွက်လာစေရန်
+        if (spawnedCount < totalWords && time % 3 === 0) {
+            const angle = (spawnedCount / totalWords) * Math.PI * 2;
+            words.push({
+                angle: angle,
+                progress: 0,
+                text: "I Love You"
+            });
+            spawnedCount++;
+        }
+
+        // အသည်းပုံ ခုန်နေသည့် Effect (Heartbeat)
+        const beat = 1 + Math.sin(time * 0.08) * 0.04;
+
+        ctx.font = 'bold 13px Arial';
+        ctx.textAlign = 'center';
+
+        for (let i = 0; i < words.length; i++) {
+            const w = words[i];
+            if (w.progress < 1) {
+                w.progress += 0.03;
+            }
+
+            const target = getHeartPoint(w.angle, scale * beat);
+            const currentX = centerX + target.x * w.progress;
+            const currentY = centerY + target.y * w.progress;
+
+            ctx.fillStyle = '#ff4d6d';
+            ctx.shadowColor = '#ff1a40';
+            ctx.shadowBlur = 10;
+            ctx.fillText(w.text, currentX, currentY);
+        }
+
+        // အသည်းပုံ ပြည့်သွားလျှင် အလယ်က စာသား ပေါ်လာမည်
+        if (spawnedCount >= totalWords) {
+            messageBox.style.opacity = 1;
+        }
+
+        time++;
+        requestAnimationFrame(animate);
+    }
+
+    animate();
+</script>
+
+</body>
+</html>
